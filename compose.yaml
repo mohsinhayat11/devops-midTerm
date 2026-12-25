@@ -1,7 +1,9 @@
+name: portal
+
 services:
   portal:
     build: .
-    image: portal:latest
+    image: portal:${IMAGE_TAG:-latest}
     ports:
       - "3000:3000"
     environment:
@@ -13,7 +15,7 @@ services:
 
   test:
     build: .
-    image: portal:latest
+    image: portal:${IMAGE_TAG:-latest}
     command: npm test
     profiles: ["test"]
 

@@ -4,3 +4,4 @@ data
 .github
 test-results.json
 .env
+junit*.xml
