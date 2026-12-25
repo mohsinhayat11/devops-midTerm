@@ -1,17 +1,26 @@
 const express = require('express');
 const cors = require('cors');
-const path = require('path'); // <-- Added path module
+const path = require('path');
+const fs = require('fs');
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
-// Serve static frontend files (index.html) from project root
-app.use(express.static(path.join(__dirname))); // <-- Added this line
+// Submissions are saved in one file inside the data directory
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DATA_FILE = path.join(DATA_DIR, 'submissions.json');
+fs.mkdirSync(DATA_DIR, { recursive: true });
 
-// In-memory array to store saved submissions
-const submissions = [];
+function readSubmissions() {
+  if (!fs.existsSync(DATA_FILE)) return [];
+  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+}
+
+function writeSubmissions(list) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2));
+}
 
 // Helper function to validate URLs using standard URL constructor
 function isValidUrl(string) {
@@ -30,7 +39,7 @@ app.get('/', (req, res) => {
 
 // GET Route: Fetch all saved submissions
 app.get('/api/submissions', (req, res) => {
-  return res.status(200).json({ success: true, data: submissions });
+  return res.status(200).json({ success: true, data: readSubmissions() });
 });
 
 // POST Route: Submit assignment with validations
@@ -54,6 +63,7 @@ app.post('/api/submissions', (req, res) => {
   }
 
   // Save valid submission
+  const submissions = readSubmissions();
   const newSubmission = {
     id: submissions.length + 1,
     name,
@@ -64,6 +74,7 @@ app.post('/api/submissions', (req, res) => {
   };
 
   submissions.push(newSubmission);
+  writeSubmissions(submissions);
 
   return res.status(201).json({
     success: true,

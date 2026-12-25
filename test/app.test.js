@@ -1,8 +1,16 @@
 const request = require('supertest');
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
+
+// Temporary folder for tests; must be set BEFORE app.js is loaded
+const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-test-'));
+process.env.DATA_DIR = testDir;
 const app = require(path.join(__dirname, '../app.js')); // Hamari main app file
 
 describe('Assignment Submission Portal API Tests', () => {
+
+  afterAll(() => fs.rmSync(testDir, { recursive: true, force: true }));
 
   // Test Case 1: Complete details and a valid submission URL
   it('should save the submission and return success when all details and URL are valid', async () => {
