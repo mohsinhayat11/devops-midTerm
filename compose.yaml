@@ -1,0 +1,22 @@
+services:
+  portal:
+    build: .
+    image: portal:latest
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DATA_DIR: /app/data
+    volumes:
+      - portal-data:/app/data
+    restart: unless-stopped
+
+  test:
+    build: .
+    image: portal:latest
+    command: npm test
+    profiles: ["test"]
+
+volumes:
+  portal-data:
+    name: portal-data
