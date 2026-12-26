@@ -76,7 +76,7 @@ app.post('/api/submissions', (req, res) => {
   submissions.push(newSubmission);
   writeSubmissions(submissions);
 
-  return res.status(201).json({
+  return res.status(200).json({
     success: true,
     message: 'Submission saved successfully!',
     data: newSubmission
