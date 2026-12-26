@@ -44,7 +44,7 @@ pipeline {
           sh '''
             echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
             docker tag portal:$IMAGE_TAG $DOCKER_USER/assignment-portal:$GIT_COMMIT
-            docker push $DOCKER_USER/assignment-portal:$GIT_COMMIT
+            docker push $DOCKER_USER/assignment-portal:$GIT_COMMIT || docker push $DOCKER_USER/assignment-portal:$GIT_COMMIT || docker push $DOCKER_USER/assignment-portal:$GIT_COMMIT
             docker logout
           '''
         }
@@ -66,4 +66,5 @@ pipeline {
     }
   }
 }
+
 
