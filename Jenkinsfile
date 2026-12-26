@@ -38,6 +38,25 @@ pipeline {
         sh 'docker compose up -d --no-build portal'
       }
     }
+    stage('Push to Docker Hub') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+          sh '''
+            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+            docker tag portal:$IMAGE_TAG $DOCKER_USER/assignment-portal:$GIT_COMMIT
+            docker push $DOCKER_USER/assignment-portal:$GIT_COMMIT
+            docker logout
+          '''
+        }
+      }
+    }
+    stage('Health Check') {
+      steps {
+        sh 'docker compose up -d --no-build --wait --wait-timeout 90 portal'
+        sh 'curl -f http://host.docker.internal:3000/api/submissions'
+        sh 'docker compose ps'
+      }
+    }
   }
 
   post {
@@ -47,3 +66,4 @@ pipeline {
     }
   }
 }
+
