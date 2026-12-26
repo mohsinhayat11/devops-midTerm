@@ -1,92 +1,36 @@
-# DevOps Midterm Assignment: Express Submission Portal & Automated CI/CD Pipeline
+# CSC418 DevOps: Containerised CI for the Assignment Submission Portal
 
-## Project Overview
-This repository contains a full-stack Node.js/Express assignment submission portal integrated with a GitHub Actions CI/CD pipeline and a local webhook test report receiver.
+**Student:** Mohsin Hayat
 
----
+**Docker Hub:** https://hub.docker.com/r/mohsinmalak12/assignment-portal
 
-## Student Details
-- **Name:** Mohsin Hayat
-- **Repository Name:** devops-midTerm
-- **Course:** CSC418 - DevOps
+Data is stored in DATA_DIR (/app/data in the container) on the named volume portal-data. The port is set by PORT (3000).
 
----
+## Method 1: Dockerfile
 
-## Prerequisites
-Before running the application, ensure you have the following installed on your machine:
-- **Node.js** (v18.x or higher)
-- **npm** (Node Package Manager)
-- **Git**
+~~~
+docker build -t portal:1.0 .
+docker run -d --name portal -p 3000:3000 -v portal-data:/app/data portal:1.0
+docker run --rm portal:1.0 npm test
+docker rm -f portal
+~~~
 
----
+## Method 2: Docker Compose
 
-## Project Structure
-```text
-assignment-portal/
-├── .github/
-│   └── workflows/
-│       └── ci.yml          # GitHub Actions CI/CD workflow configuration
-├── test/
-│   └── app.test.js        # Jest unit test suite
-├── app.js                 # Main Express submission portal application logic
-├── server.js              # Express server starter script
-├── receiver.js            # Local webhook receiver for CI test reporting
-├── index.html             # Web portal frontend user interface
-├── package.json           # Project dependencies and script runner
-└── README.md              # Project documentation and setup instructions
-Setup & Running Instructions
-1. Installation
-Clone the repository and install all required project dependencies:
+~~~
+docker compose up -d --build
+docker compose run --rm test
+docker compose down
+docker compose up -d
+~~~
 
-Bash
-git clone [https://github.com/mohsinhayat11/devops-midTerm.git](https://github.com/mohsinhayat11/devops-midTerm.git)
-cd devops-midTerm/assignment-portal
-npm install
-2. How to Run the Submission Portal
-Start the Express web portal server:
+Open http://localhost:3000. Use only one method at a time, as both use port 3000.
 
-Bash
-npm start
-Local Access: Open http://localhost:3000 in your browser.
+`docker compose down` keeps the data. `docker compose down -v` also deletes the volume and all submissions.
 
-Functionality: Allows students to submit Name, Registration Number, Assignment Title, and Submission URL. Input fields are validated and submissions are displayed dynamically.
+## Jenkins pipeline
 
-3. How to Execute Automated Tests
-Run the Jest unit testing suite to verify backend endpoints:
+A GitHub webhook (through a Cloudflare tunnel) starts the Jenkinsfile on every push:
+Docker Versions, Build, Test with Docker, Test with Compose, Deploy, Push to Docker Hub, Health Check.
 
-Bash
-npm test
-Executes all unit tests in test/app.test.js non-interactively.
-
-4. How to Start the Local Report Receiver
-Start the local Express server to receive test reporting webhooks from GitHub Actions:
-
-Bash
-npm run receiver
-Local Webhook URL: http://localhost:4000/webhook
-
-Functionality: Listens for incoming test metrics JSON payload from CI pipeline and automatically writes test-report.json to the local directory.
-
-CI/CD Pipeline & Localtunnel Setup
-Start Localtunnel:
-Expose port 4000 to the internet for GitHub Actions using Localtunnel:
-
-Bash
-npx localtunnel --port 4000
-Update Workflow:
-Copy the generated public URL (e.g., https://pretty-olives-clean.loca.lt) and update the curl endpoint in .github/workflows/ci.yml.
-
-Trigger Pipeline:
-Push code changes to the main branch to trigger automated testing and report delivery.
-
-
----
-
-### **GitHub par push karne ki commands:**
-
-VS Code terminal mein yeh chala kar push kar dein:
-
-```bash
-git add README.md
-git commit -m "Add complete README documentation"
-git push
+A failing test skips the later stages, so the running portal and its data stay unchanged.
