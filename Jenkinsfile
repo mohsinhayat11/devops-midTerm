@@ -53,7 +53,7 @@ pipeline {
     stage('Health Check') {
       steps {
         sh 'docker compose up -d --no-build --wait --wait-timeout 90 portal'
-        sh 'curl -f http://host.docker.internal:3000/api/submissions'
+        sh 'docker compose exec -T portal wget -qO- http://127.0.0.1:3000/api/submissions'
         sh 'docker compose ps'
       }
     }
@@ -66,5 +66,6 @@ pipeline {
     }
   }
 }
+
 
 
